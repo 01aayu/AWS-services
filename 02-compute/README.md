@@ -5,7 +5,7 @@ Covers VM-based, serverless, and container-based compute — the three major par
 ## Services in this phase
 
 - [x] [EC2](ec2/README.md)
-- [ ] [Lambda](lambda/README.md)
+- [x] [Lambda](lambda/README.md)
 - [ ] [ECS & Fargate](ecs-fargate/README.md)
 - [ ] [EKS](eks/README.md)
 - [ ] [ECR](ecr/README.md)
