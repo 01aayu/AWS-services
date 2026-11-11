@@ -8,7 +8,7 @@ Covers VM-based, serverless, and container-based compute — the three major par
 - [x] [Lambda](lambda/README.md)
 - [x] [ECS & Fargate](ecs-fargate/README.md)
 - [ ] [EKS](eks/README.md)
-- [ ] [ECR](ecr/README.md)
+- [x] [ECR](ecr/README.md)
 
 ## Progress
 Track detailed status inside each service's own README (top of file has a Status field).
