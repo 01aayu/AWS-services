@@ -7,7 +7,7 @@ Covers VM-based, serverless, and container-based compute — the three major par
 - [x] [EC2](ec2/README.md)
 - [x] [Lambda](lambda/README.md)
 - [x] [ECS & Fargate](ecs-fargate/README.md)
-- [ ] [EKS](eks/README.md)
+- [x] [EKS](eks/README.md)
 - [x] [ECR](ecr/README.md)
 
 ## Progress
