@@ -5,7 +5,7 @@ Object storage, block/file storage, relational and NoSQL databases.
 ## Services in this phase
 
 - [x] [S3](s3/README.md)
-- [ ] [EBS & EFS](ebs-efs/README.md)
+- [x] [EBS & EFS](ebs-efs/README.md)
 - [ ] [RDS](rds/README.md)
 - [ ] [DynamoDB](dynamodb/README.md)
 
