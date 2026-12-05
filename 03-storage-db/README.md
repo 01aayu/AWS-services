@@ -6,7 +6,7 @@ Object storage, block/file storage, relational and NoSQL databases.
 
 - [x] [S3](s3/README.md)
 - [x] [EBS & EFS](ebs-efs/README.md)
-- [ ] [RDS](rds/README.md)
+- [x] [RDS](rds/README.md)
 - [ ] [DynamoDB](dynamodb/README.md)
 
 ## Progress
