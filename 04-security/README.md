@@ -4,7 +4,7 @@ This is the heart of your DevSecOps journey — encryption, threat detection, co
 
 ## Services in this phase
 
-- [ ] [KMS](kms/README.md)
+- [x] [KMS](kms/README.md)
 - [ ] [Secrets Manager](secrets-manager/README.md)
 - [ ] [GuardDuty](guardduty/README.md)
 - [ ] [Security Hub](security-hub/README.md)
