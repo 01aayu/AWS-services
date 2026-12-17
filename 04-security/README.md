@@ -7,7 +7,7 @@ This is the heart of your DevSecOps journey — encryption, threat detection, co
 - [x] [KMS](kms/README.md)
 - [x] [Secrets Manager](secrets-manager/README.md)
 - [x] [GuardDuty](guardduty/README.md)
-- [ ] [Security Hub](security-hub/README.md)
+- [x] [Security Hub](security-hub/README.md)
 - [ ] [Inspector](inspector/README.md)
 - [ ] [WAF & Shield](waf-shield/README.md)
 - [ ] [Macie](macie/README.md)

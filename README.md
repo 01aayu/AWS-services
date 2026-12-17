@@ -1,4 +1,4 @@
-# AWS Services — 2026 DevSecOps Learning Journey
+# AWS Services — 2026-27 DevSecOps Learning Journey
 
 Personal, hands-on documentation of learning AWS services for a DevSecOps career path. Every service has its own folder with a README covering concepts, hands-on labs, IaC, security best practices, and — most importantly — **real errors I hit and how I debugged them**.
 
