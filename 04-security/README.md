@@ -9,7 +9,7 @@ This is the heart of your DevSecOps journey — encryption, threat detection, co
 - [x] [GuardDuty](guardduty/README.md)
 - [x] [Security Hub](security-hub/README.md)
 - [x] [Inspector](inspector/README.md)
-- [ ] [WAF & Shield](waf-shield/README.md)
+- [x] [WAF & Shield](waf-shield/README.md)
 - [ ] [Macie](macie/README.md)
 - [ ] [IAM Access Analyzer](access-analyzer/README.md)
 
