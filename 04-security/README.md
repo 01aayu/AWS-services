@@ -11,7 +11,7 @@ This is the heart of your DevSecOps journey — encryption, threat detection, co
 - [x] [Inspector](inspector/README.md)
 - [x] [WAF & Shield](waf-shield/README.md)
 - [x] [Macie](macie/README.md)
-- [ ] [IAM Access Analyzer](access-analyzer/README.md)
+- [x] [IAM Access Analyzer](access-analyzer/README.md)
 
 ## Progress
 Track detailed status inside each service's own README (top of file has a Status field).
