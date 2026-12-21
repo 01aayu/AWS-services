@@ -33,7 +33,7 @@ aws-services/
 | 1 | [Networking](01-networking/README.md) | 🟡 In Progress |
 | 2 | [Compute](02-compute/README.md) | ✅ Completed |
 | 3 | [Storage & Database](03-storage-db/README.md) | ✅ Completed |
-| 4 | [Security](04-security/README.md) | 🟡 In Progress |
+| 4 | [Security](04-security/README.md) | ✅ Completed |
 | 5 | [CI/CD & IaC](05-devsecops-pipeline/README.md) | 🔲 Not Started |
 | 6 | [Observability & Governance](06-observability/README.md) | 🔲 Not Started |
 | 7 | [Governance & Advanced](07-governance-advanced/README.md) | 🔲 Not Started |
