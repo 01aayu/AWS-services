@@ -7,7 +7,7 @@ Where security gets automated into the pipeline rather than bolted on afterward.
 - [ ] [CodePipeline](codepipeline/README.md)
 - [ ] [CodeBuild & CodeDeploy](codebuild-codedeploy/README.md)
 - [x] [CloudFormation](cloudformation/README.md)
-- [ ] [Terraform on AWS](terraform/README.md)
+- [x] [Terraform on AWS](terraform/README.md)
 - [ ] [Container Image Scanning](container-image-scanning/README.md)
 - [ ] [IaC & Secrets Scanning](iac-secrets-scanning/README.md)
 

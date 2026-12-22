@@ -1,60 +1,96 @@
-# Terraform on AWS
+# Terraform
 
-**Phase:** 05 - DevSecOps Pipeline
-**Target week:** Week 31-32
-**Status:** 🔲 Not Started &nbsp;|&nbsp; 🟡 In Progress &nbsp;|&nbsp; ✅ Completed
-**Last updated:** YYYY-MM-DD
+Infrastructure as Code: provision, change and destroy AWS resources from `.tf` files.
 
----
+## Core concepts
 
-## 1. What it is & when to use it
-> One paragraph, in your own words. Don't copy AWS docs — explain it like you'd explain it in an interview.
+| Concept | Meaning |
+|---|---|
+| Provider | Plugin that talks to an API (here `hashicorp/aws`) |
+| Resource | Something Terraform creates and manages |
+| Data source | Something Terraform only reads |
+| State | Terraform's record mapping code to real resources |
+| Plan | Preview of changes; modifies no infrastructure |
+| Backend | Where state is stored |
 
-## 2. Core Concepts
-- Concept 1
-- Concept 2
-- Concept 3
+Plan symbols: `+` create, `~` update in place, `-` destroy, `-/+` replace.
 
-```
-(Add an architecture/flow diagram here — draw.io, excalidraw, or ASCII art)
-```
+## Lab
 
-## 3. Hands-on Lab
-### Console steps
-1. Step 1
-2. Step 2
+**Built in `us-east-2`:** an S3 bucket, a security group in the default VPC, and one ingress rule (TCP 443 from the VPC CIDR). The default VPC was read through a data source.
 
-### CLI steps
+Code: [`lab/main.tf`](lab/main.tf)
+
+### Workflow
+
 ```bash
-# aws cli commands used in this lab
+terraform init
+terraform fmt
+terraform validate
+terraform plan
+terraform apply
+terraform state list
+terraform destroy
 ```
 
-## 4. Infrastructure as Code
+### 1. Drift detection
+
+Changed the ingress rule port from 443 to 8443 in the console. `terraform plan` showed:
+
+```
+~ from_port = 8443 -> 443
+~ to_port   = 8443 -> 443
+```
+
+`terraform apply` reverts manual changes to match the code.
+
+### 2. Remote state with S3 native locking
+
+The state bucket was created with the AWS CLI, outside this configuration, with versioning enabled.
+
 ```hcl
-# Terraform snippet used to provision this in the lab
+backend "s3" {
+  bucket       = "<STATE_BUCKET>"
+  key          = "tf-lab/terraform.tfstate"
+  region       = "us-east-2"
+  encrypt      = true
+  use_lockfile = true
+}
 ```
 
-## 5. Security Best Practices (DevSecOps lens)
-- [ ] Least privilege applied?
-- [ ] Encryption at rest / in transit?
-- [ ] Logging & monitoring enabled?
-- [ ] Public exposure reviewed?
-
-## 6. Errors I Hit & How I Debugged Them
-> This is the most valuable section. Document real errors, root cause, and fix.
-
-| Error / Symptom | Root Cause | Fix | Notes |
-|---|---|---|---|
-| | | | |
-
-## 7. Cost Gotchas
--
-
-## 8. CLI Cheat Sheet
 ```bash
-# Most-used commands for this service
+terraform init -migrate-state
 ```
 
-## 9. Further Reading
-- [AWS Docs](https://docs.aws.amazon.com/)
--
+No DynamoDB table is needed for locking.
+
+### 3. State locking
+
+Held an `apply` at the confirmation prompt and ran `plan` from a second terminal:
+
+```
+Error: Error acquiring the state lock
+api error PreconditionFailed (HTTP 412)
+```
+
+The `.tflock` object is written only if it does not already exist, so the second run is rejected.
+
+## Errors hit
+
+| Error | Cause | Fix |
+|---|---|---|
+| `UnauthorizedOperation: ec2:ModifySecurityGroupRules` on apply (`plan` had worked) | IAM policy had Authorize/Revoke but not Modify | Added the action |
+| `Unexpected "backend" block` | `backend` nested inside `required_providers` | Moved it directly under `terraform` |
+
+## Security notes
+
+- State can contain secrets in plain text: never commit it; encrypt and restrict the state bucket.
+- Commit `.terraform.lock.hcl` to pin provider versions.
+- A clean `plan` does not prove the identity has permission to `apply`.
+- Drift detection covers only resources Terraform tracks; a manually added rule may go unnoticed.
+
+## Cleanup
+
+1. `terraform destroy`
+2. Empty (all versions) and delete the state bucket
+3. Remove the temporary IAM policy
