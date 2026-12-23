@@ -1,0 +1,35 @@
+version: 0.2
+
+env:
+  shell: bash
+  variables:
+    REPO_NAME: learning/codebuild-app
+    BASE_DIR: 05-devsecops-pipeline/codebuild-codedeploy
+  parameter-store:
+    GREETING: /codebuild-lab/greeting
+
+phases:
+  pre_build:
+    commands:
+      - ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+      - REGISTRY=$ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com
+      - IMAGE=$REGISTRY/$REPO_NAME:${CODEBUILD_RESOLVED_SOURCE_VERSION:0:7}-$CODEBUILD_BUILD_NUMBER
+      - aws ecr get-login-password | docker login --username AWS --password-stdin $REGISTRY
+  build:
+    commands:
+      - echo "$GREETING"
+      - docker build -t $IMAGE $BASE_DIR/app
+      - docker run -d -p 8080:80 $IMAGE
+      - sleep 3
+      - curl -fsS http://localhost:8080 | grep -q "Hello from CodeBuild"
+  post_build:
+    commands:
+      # post_build runs even when build fails, so guard the push
+      - test "$CODEBUILD_BUILD_SUCCEEDING" = "1" || exit 1
+      - docker push $IMAGE
+      - echo "$IMAGE" > $BASE_DIR/codedeploy/image_uri.txt
+
+artifacts:
+  base-directory: 05-devsecops-pipeline/codebuild-codedeploy/codedeploy
+  files:
+    - '**/*'

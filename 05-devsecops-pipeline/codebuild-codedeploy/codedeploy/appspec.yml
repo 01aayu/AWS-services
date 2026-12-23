@@ -1,0 +1,12 @@
+version: 0.0
+os: linux
+files:
+  - source: /image_uri.txt
+    destination: /opt/codedeploy-lab
+hooks:
+  ApplicationStart:
+    - location: scripts/start.sh
+      runas: root
+  ValidateService:
+    - location: scripts/validate.sh
+      runas: root
