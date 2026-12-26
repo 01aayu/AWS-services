@@ -1,0 +1,9 @@
+version: 0.2
+phases:
+  build:
+    commands:
+      - grep -q "<h1>" 05-devsecops-pipeline/codepipeline/index.html
+artifacts:
+  base-directory: 05-devsecops-pipeline/codepipeline
+  files:
+    - index.html
