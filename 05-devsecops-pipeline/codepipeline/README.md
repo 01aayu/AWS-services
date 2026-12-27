@@ -1,62 +1,88 @@
-# CodePipeline
+# AWS CodePipeline
 
-**Phase:** 05 - DevSecOps Pipeline
-**Target week:** Week 27-28
-**Status:** 🔲 Not Started &nbsp;|&nbsp; 🟡 In Progress &nbsp;|&nbsp; ✅ Completed
-**Last updated:** YYYY-MM-DD
+Orchestrates a release: detects a change, runs checks, waits for approval, deploys, and can roll back.
 
----
-
-## 1. What it is & when to use it
-> One paragraph, in your own words. Don't copy AWS docs — explain it like you'd explain it in an interview.
-
-## 2. Core Concepts
-- Concept 1
-- Concept 2
-- Concept 3
+## Architecture
 
 ```
-(Add an architecture/flow diagram here — draw.io, excalidraw, or ASCII art)
+GitHub (CodeConnections)
+        |
+        v
+      Build ----+--> pipeline-lab-test  (page check)
+        |       +--> pipeline-lab-scan  (secret check)   [parallel]
+        v
+  Manual approval
+        |
+        v
+   Deploy to S3 (private bucket)
 ```
 
-## 3. Hands-on Lab
-### Console steps
-1. Step 1
-2. Step 2
+## Key concepts
 
-### CLI steps
-```bash
-# aws cli commands used in this lab
-```
+| Concept | Meaning |
+|---|---|
+| Stage | A gate in the release; a failure stops later stages |
+| Action group | Actions placed side by side run in parallel |
+| Artifact | Files passed between stages through an S3 artifact bucket |
+| CodeConnections | GitHub access through an app, with no stored personal access token |
+| V2 pipeline | Adds trigger filters, variables, stage conditions and rollback |
+| Execution mode | `Queued`: runs wait their turn instead of replacing each other |
 
-## 4. Infrastructure as Code
-```hcl
-# Terraform snippet used to provision this in the lab
-```
+## Lab setup
 
-## 5. Security Best Practices (DevSecOps lens)
-- [ ] Least privilege applied?
-- [ ] Encryption at rest / in transit?
-- [ ] Logging & monitoring enabled?
-- [ ] Public exposure reviewed?
+- Region: `us-east-2`
+- Source: this repo, branch `main`, GitHub app limited to this repo
+- Deploy target: S3 bucket with Block Public Access on
+- Trigger: push to `main`, only for these paths:
+  - `05-devsecops-pipeline/codepipeline/index.html`
+  - `05-devsecops-pipeline/codepipeline/buildspec-test.yml`
+  - `05-devsecops-pipeline/codepipeline/buildspec-scan.yml`
 
-## 6. Errors I Hit & How I Debugged Them
-> This is the most valuable section. Document real errors, root cause, and fix.
+For real services, use folder patterns such as `services/payments/**` plus shared libraries.
 
-| Error / Symptom | Root Cause | Fix | Notes |
-|---|---|---|---|
-| | | | |
+## Build specs
 
-## 7. Cost Gotchas
--
+- `buildspec-test.yml`: fails if the page has no `<h1>`, and outputs `index.html`
+- `buildspec-scan.yml`: fails if an access key ID pattern is found, using `grep -q` so the match is never printed
 
-## 8. CLI Cheat Sheet
-```bash
-# Most-used commands for this service
-```
+## What I tested
 
-## 9. Further Reading
-- [AWS Docs](https://docs.aws.amazon.com/)
--
-Trigger filter test
-Trigger filter test 2
+| Test | Result |
+|---|---|
+| Clean commit | Build and scan passed, deployed after approval |
+| Fake access key in the page | Scan failed; approval and deploy never ran |
+| Rejected approval | Release stopped before deploy |
+| Stage rollback | Deploy stage returned to the earlier version |
+
+## Problems I hit
+
+**1. `AccessDenied` on `codebuild:StartBuild`**
+I added a CodeBuild action by editing the pipeline, and the pipeline role did not cover the new project.
+Fix: inline policy allowing `codebuild:StartBuild` and `codebuild:BatchGetBuilds` on that project only.
+
+**2. `AccessDenied` on `logs:CreateLogStream`**
+Both CodeBuild projects were using one service role, which did not allow the log stream for the test project.
+Fix: inline policy for `logs:CreateLogGroup`, `logs:CreateLogStream` and `logs:PutLogEvents` on `log-group:/aws/codebuild/pipeline-lab-*`.
+
+**3. A "docs" commit still started the pipeline**
+`git add .` also staged a buildspec. A push triggers the pipeline if any changed file matches the filter.
+
+**4. The secret scanner printed the secret**
+`grep -n` wrote the matched line into CloudWatch Logs. Changed to `grep -q`.
+
+## Security takeaways
+
+- Give each CodeBuild project its own service role
+- Scope pipeline permissions to specific project ARNs
+- A scanner must not log what it finds
+- A leaked secret stays in Git history after a revert, so rotate it
+- A regex check is a teaching gate, not a full secret scanner
+- A rollback changes the deployment, not the repo; follow it with `git revert`
+
+## Cleanup
+
+Delete the pipeline first, then the CodeBuild projects, deploy bucket, pipeline artifacts, log groups, IAM roles and policies, and the GitHub connection.
+
+## Cost
+
+V2 pipelines bill per action execution minute, with a monthly free allowance. Manual approval is not charged. CodeBuild and S3 bill separately.
