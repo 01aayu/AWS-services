@@ -3,7 +3,7 @@ phases:
   build:
     commands:
       - |
-        if grep -nE 'AKIA[0-9A-Z]{16}' 05-devsecops-pipeline/codepipeline/index.html; then
+        if grep -qE 'AKIA[0-9A-Z]{16}' 05-devsecops-pipeline/codepipeline/index.html; then
           echo "Possible access key found"
           exit 1
         fi
