@@ -1,60 +1,68 @@
-# Container Image Scanning (Trivy / ECR Scan)
+# Container Image Scanning
 
-**Phase:** 05 - DevSecOps Pipeline
-**Target week:** Week 33
-**Status:** 🔲 Not Started &nbsp;|&nbsp; 🟡 In Progress &nbsp;|&nbsp; ✅ Completed
-**Last updated:** YYYY-MM-DD
+**Status:** ✅ Completed
 
----
+Scans a container image for known vulnerabilities (CVEs) and fails the build before a risky image can ship. Tool: Trivy, run locally and in AWS CodeBuild.
 
-## 1. What it is & when to use it
-> One paragraph, in your own words. Don't copy AWS docs — explain it like you'd explain it in an interview.
+## Core concepts
 
-## 2. Core Concepts
-- Concept 1
-- Concept 2
-- Concept 3
+| Concept | Meaning |
+|---|---|
+| CVE | A publicly catalogued vulnerability |
+| Report vs gate | A report only shows findings; a gate fails the build (`--exit-code 1`) |
+| `--ignore-unfixed` | Skip findings that have no fix yet |
+| Base image | Source of most OS package findings |
 
 ```
-(Add an architecture/flow diagram here — draw.io, excalidraw, or ASCII art)
+Dockerfile --> docker build --> trivy image --> pass (exit 0)
+                                            \-> fail (exit 1)
 ```
 
-## 3. Hands-on Lab
-### Console steps
-1. Step 1
-2. Step 2
+## Files
 
-### CLI steps
+```
+app/Dockerfile   fixed image: unprivileged nginx on Alpine, non-root
+app/index.html   test page
+buildspec.yml    CodeBuild image gate
+```
+
+## Run it locally
+
+Needs Docker. Run from this folder.
+
 ```bash
-# aws cli commands used in this lab
+brew install trivy
+docker build --pull --platform linux/amd64 -t scan-lab:good app
+trivy image --severity CRITICAL --ignore-unfixed --exit-code 1 scan-lab:good
 ```
 
-## 4. Infrastructure as Code
-```hcl
-# Terraform snippet used to provision this in the lab
-```
+To see the gate fail, change the `FROM` line to `public.ecr.aws/nginx/nginx:1.25`, rebuild and rescan.
 
-## 5. Security Best Practices (DevSecOps lens)
-- [ ] Least privilege applied?
-- [ ] Encryption at rest / in transit?
-- [ ] Logging & monitoring enabled?
-- [ ] Public exposure reviewed?
+## Run it in CodeBuild
 
-## 6. Errors I Hit & How I Debugged Them
-> This is the most valuable section. Document real errors, root cause, and fix.
+1. Fork this repo.
+2. Create a CodeBuild project with your fork as the source.
+3. Environment: **EC2** compute, image `amazonlinux-x86_64-standard`, **Privileged on**.
+4. Buildspec: `05-devsecops-pipeline/container-image-scanning/buildspec.yml`
+5. Start the build.
 
-| Error / Symptom | Root Cause | Fix | Notes |
-|---|---|---|---|
-| | | | |
+## Security practices
 
-## 7. Cost Gotchas
--
+- Scanner version pinned and checksum verified. Trivy suffered a supply chain attack in March 2026, so avoid `latest`.
+- Small base image, non-root user.
+- A passing scan means no known fixable CRITICAL issues at that moment, not that the image is safe. Rescan regularly.
 
-## 8. CLI Cheat Sheet
-```bash
-# Most-used commands for this service
-```
+## Errors I hit
 
-## 9. Further Reading
-- [AWS Docs](https://docs.aws.amazon.com/)
--
+| Symptom | Root cause | Fix |
+|---|---|---|
+| Gate failed with exit code 1 on `nginx:1.25` (Debian 12.5) | Old base image with fixable CRITICAL CVEs | Moved to `nginx-unprivileged:stable-alpine` |
+| CodeBuild `trivy` exit status 126 | Project used ARM Lambda compute, binary was x86 | Switched to EC2 with an x86_64 image |
+
+## Cleanup
+
+Delete the CodeBuild project, its IAM role and policies, and the `/aws/codebuild/<project>` log group. CodeBuild bills for build time.
+
+## Further reading
+
+- [Trivy documentation](https://trivy.dev/)

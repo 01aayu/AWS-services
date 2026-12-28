@@ -4,12 +4,12 @@ Where security gets automated into the pipeline rather than bolted on afterward.
 
 ## Services in this phase
 
-- [ ] [CodePipeline](codepipeline/README.md)
-- [ ] [CodeBuild & CodeDeploy](codebuild-codedeploy/README.md)
+- [x] [CodePipeline](codepipeline/README.md)
+- [x] [CodeBuild & CodeDeploy](codebuild-codedeploy/README.md)
 - [x] [CloudFormation](cloudformation/README.md)
 - [x] [Terraform on AWS](terraform/README.md)
-- [ ] [Container Image Scanning](container-image-scanning/README.md)
-- [ ] [IaC & Secrets Scanning](iac-secrets-scanning/README.md)
+- [x] [Container Image Scanning](container-image-scanning/README.md)
+- [x] [IaC & Secrets Scanning](iac-secrets-scanning/README.md)
 
 ## Progress
 Track detailed status inside each service's own README (top of file has a Status field).
