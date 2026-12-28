@@ -30,3 +30,7 @@ Thumbs.db
 
 # Logs
 *.log
+
+# lab folder, not a secret file
+!05-devsecops-pipeline/iac-secrets-scanning/
+!04-security/secrets-manager/
