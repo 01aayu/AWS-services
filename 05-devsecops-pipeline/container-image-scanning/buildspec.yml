@@ -1,0 +1,13 @@
+version: 0.2
+env:
+  shell: bash
+phases:
+  install:
+    commands:
+      - curl -sfLO https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz
+      - echo "c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6  trivy_0.77.0_Linux-64bit.tar.gz" | sha256sum -c -
+      - tar -xzf trivy_0.77.0_Linux-64bit.tar.gz -C /usr/local/bin trivy
+  build:
+    commands:
+      - docker build -t scan-lab:ci 05-devsecops-pipeline/container-image-scanning/app
+      - trivy image --severity CRITICAL --ignore-unfixed --exit-code 1 scan-lab:ci
