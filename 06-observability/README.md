@@ -4,7 +4,7 @@ Logging, monitoring, and auditing — how you prove security controls are actual
 
 ## Services in this phase
 
-- [ ] [CloudWatch](cloudwatch/README.md)
+- [x] [CloudWatch](cloudwatch/README.md)
 - [ ] [CloudTrail](cloudtrail/README.md)
 - [ ] [AWS Config](config/README.md)
 - [ ] [X-Ray](xray/README.md)
